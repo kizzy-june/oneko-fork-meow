@@ -6,37 +6,10 @@
  * http://unlicense.org 
  */
 
-import java.awt.BorderLayout;
-import java.awt.Color;
-import java.awt.Component;
-import java.awt.Container;
-import java.awt.Dimension;
-import java.awt.EventQueue;
-import java.awt.GraphicsConfiguration;
-import java.awt.GraphicsDevice;
-import java.awt.Insets;
-import java.awt.LayoutManager;
-import java.awt.MouseInfo;
-import java.awt.Point;
-import java.awt.PointerInfo;
-import java.awt.Rectangle;
-import java.awt.Toolkit;
-import java.awt.event.ActionEvent;
-import java.awt.event.ActionListener;
-import java.awt.event.MouseEvent;
-import java.awt.event.MouseListener;
-import javax.swing.ImageIcon;
-import javax.swing.JFrame;
-import javax.swing.JLabel;
-import javax.swing.JWindow;
-import javax.swing.Timer;
-import javax.swing.WindowConstants;
-
 public class NekoSettings {
 
 	// Settings keys:
 	private static final String HELLO = "hello";
-	private static final String TITLE = "windowTitle";
 
 	private static final String TRIGGER_DIST = "triggerDistance";
 	private static final String CATCH_DIST = "catchDistance";
@@ -55,7 +28,7 @@ public class NekoSettings {
 	private static final String YAWN_DELAY = "yawnDelay";
 	private static final String SURPRISE_DELAY = "surpriseDelay";
 
-	private Settings settings;
+	private final Settings settings;
 	private int triggerDist;
 	private int catchDist;
 	private int runDist;
@@ -75,8 +48,6 @@ public class NekoSettings {
 		settings=new Settings("neko.properties");
 		load();
 	}
-
-	public String getTitle() { return settings.getString(TITLE);}
 
 	/** Convert frames-per-seconds to milliseconds */
 	private int getDelay(String key)

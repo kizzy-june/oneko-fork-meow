@@ -16,7 +16,6 @@
  * http://mysite.ncnetwork.net/res8t1xo/class/neko.htm
  */
 
-import java.awt.Dimension;
 import java.awt.GraphicsConfiguration;
 import java.awt.GraphicsDevice;
 import java.awt.Insets;
@@ -28,7 +27,6 @@ import java.awt.Toolkit;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
 import javax.swing.ImageIcon;
-import javax.swing.JFrame;
 import javax.swing.JLabel;
 import javax.swing.JWindow;
 import javax.swing.Timer;
@@ -54,40 +52,36 @@ public class NekoController {
 	//Constants
 
 	private static final double pi = Math.PI;
-	private enum Position { OVER, UNDER, LEFT, RIGHT };
+	private enum Position { OVER, UNDER, LEFT, RIGHT }
 
 	//
 	//Variables
-	private boolean windowMode;
 	private int ox, oy;   //image pos.
 	private int no;	   //image number.
-	private int init;	 //for image loading initialize counter
+	private int init;	 //for image loading initialise counter
 	private int state;
 	private int slp;	  //sleep time
 	private int ilc1;	 //image loop counter
 	private int ilc2;	 //second loop counter
 	private boolean mouseMoved; //mouse move, flag
-	private ImageIcon image[];  //images
-	private Point windowOffset = new Point(-16, -30);
-	private Rectangle nekoBounds = new Rectangle();
-	private Timer timer;
-	private int w,h; // size of icons
+	private ImageIcon[] image;  //images
+	private final Point windowOffset = new Point(-16, -30);
+	private final Rectangle nekoBounds = new Rectangle();
+	private final Timer timer;
+	private final int w;
+    private final int h; // size of icons
 
 	//
 	// UI Components
-	private JWindow invisibleWindow;
-	private JFrame catbox;
-	private JLabel freeLabel,boxLabel;
-	private NekoSettings settings;
+	private final JWindow invisibleWindow;
+	private final JLabel freeLabel;
+	private final NekoSettings settings;
 
 	/** Creates new form Neko */
-	public NekoController(NekoSettings settings,JWindow invisibleWindow,JFrame visibleWindow,JLabel free,JLabel boxed) {
+	public NekoController(NekoSettings settings,JWindow invisibleWindow,JLabel free) {
 		this.settings=settings;
 		this.invisibleWindow=invisibleWindow;
-		this.catbox=visibleWindow;
 		this.freeLabel=free;
-		this.boxLabel=boxed;
-		this.windowMode=false;
 
 		this.init=0;
 		this.state=0;
@@ -96,10 +90,8 @@ public class NekoController {
 		loadKitten();
 		w=image[1].getIconWidth();
 		h=image[1].getIconHeight();
+		freeLabel.setIcon(image[0]);
 		invisibleWindow.setSize(w,h);
-		//invisibleWindow.setLocation(ox + windowOffset.x, oy + windowOffset.y);
-		boxLabel.setSize(w,h);
-		catbox.setSize(16*w, 9*h);
 
 		timer = new Timer(50, new ActionListener() {
 
@@ -111,8 +103,17 @@ public class NekoController {
 			}
 		});
 		timer.setRepeats(true);
-		timer.start();
+	}
 
+	public void start() {
+		PointerInfo pointerInfo = MouseInfo.getPointerInfo();
+		if (pointerInfo != null) {
+			calculateBounds(pointerInfo);
+			ox = nekoBounds.x + nekoBounds.width / 2;
+			oy = nekoBounds.y + nekoBounds.height / 2;
+			moveCat();
+		}
+		timer.start();
 	}
 
 	private void loadKitten() {
@@ -125,41 +126,22 @@ public class NekoController {
 		image[0]=image[25];
 	}
 
-	public int getWidth() { return w;}
-	public int getHeight() { return h;}
-	public boolean getWindowMode() { return this.windowMode;}
-
 	private void calculateBounds(PointerInfo pointerInfo)
 	{
-		if(windowMode)
-		{
-			// nekoBounds is the area of the window that the Neko can be in
-			Point panePoint = catbox.getContentPane().getLocationOnScreen();
-			Insets paneInsets=catbox.getContentPane().getInsets();
-			Dimension sz=catbox.getContentPane().getSize();
-
-			nekoBounds.x = panePoint.x + paneInsets.left + w/2;
-			nekoBounds.y = panePoint.y + paneInsets.top + h;
-			nekoBounds.width = sz.width - paneInsets.left - paneInsets.right - w;
-			nekoBounds.height = sz.height - paneInsets.left - paneInsets.top - h;
-		}
-		else
-	{
-			GraphicsDevice mouseMonitor=pointerInfo.getDevice();
-			if (mouseMonitor==null) return;
-			GraphicsConfiguration gc = mouseMonitor.getDefaultConfiguration();
-			if ( gc==null) return;
-			Rectangle screenBounds = gc.getBounds();
-			if ( screenBounds==null) return;
-			Toolkit tk = invisibleWindow.getToolkit();
-			Insets screenInsets = tk.getScreenInsets(gc);
-			if ( screenInsets==null) return;
-			// nekoBounds is the area of the screen that the Neko can be in
-			nekoBounds.x = screenBounds.x + screenInsets.left + w/2;
-			nekoBounds.y = screenBounds.y + screenInsets.top + h;
-			nekoBounds.width = screenBounds.width - screenInsets.left - screenInsets.right - w;
-			nekoBounds.height = screenBounds.height - screenInsets.left - screenInsets.top - h;
-		}
+		GraphicsDevice mouseMonitor=pointerInfo.getDevice();
+		if (mouseMonitor==null) return;
+		GraphicsConfiguration gc = mouseMonitor.getDefaultConfiguration();
+		if ( gc==null) return;
+		Rectangle screenBounds = gc.getBounds();
+		if ( screenBounds==null) return;
+		Toolkit tk = invisibleWindow.getToolkit();
+		Insets screenInsets = tk.getScreenInsets(gc);
+		if ( screenInsets==null) return;
+		// nekoBounds is the area of the screen that the Neko can be in
+		nekoBounds.x = screenBounds.x + screenInsets.left + w/2;
+		nekoBounds.y = screenBounds.y + screenInsets.top + h;
+		nekoBounds.width = screenBounds.width - screenInsets.left - screenInsets.right - w;
+		nekoBounds.height = screenBounds.height - screenInsets.left - screenInsets.top - h;
 	}
 
 	/** Locates the mouse on the screen and determines what the cat shall do. */
@@ -454,60 +436,10 @@ public class NekoController {
 			moveCat();
 		}
 		freeLabel.setIcon(image[no]);
-		boxLabel.setIcon(image[no]);
 	}
 
 	private void moveCat() {
-		if(windowMode) {
-			// note that ox,oy are screen-relative
-			boxLabel.setLocation(ox-nekoBounds.x, oy-nekoBounds.y);
-		}
-		else {
-			invisibleWindow.setLocation(ox + windowOffset.x, oy + windowOffset.y);
-		}
-	}
-
-	public void setWindowMode(boolean windowed) {
-		this.windowMode=windowed;
-	}
-
-	public void moveCatInBox() {
-		if ( windowMode ) {
-			Dimension d=catbox.getSize();
-			catbox.setLocation(ox-d.width/2,Math.max(0,oy-d.height/2));
-		}
-		PointerInfo pointerInfo = MouseInfo.getPointerInfo();
-		if (pointerInfo==null) return;
-		calculateBounds(pointerInfo);
-		moveCat();
-	}
-
-	public void catboxDeiconified() {
-		// Calculate the new nekoBounds
-		PointerInfo pointerInfo = MouseInfo.getPointerInfo();
-		if (pointerInfo==null) return;
-		calculateBounds(pointerInfo);
-		// Move the cat to the center of the window
-		ox=nekoBounds.x+nekoBounds.width/2;
-		oy=nekoBounds.y+nekoBounds.height/2;
-	}
-
-	public void catboxMoved() {
-		if ( windowMode ) {
-			// The window moved. We have the old location in nekoBounds.
-			int oldx=nekoBounds.x;
-			int oldy=nekoBounds.y;
-			// Calculate the new nekoBounds
-			PointerInfo pointerInfo = MouseInfo.getPointerInfo();
-			if (pointerInfo==null) return;
-			calculateBounds(pointerInfo);
-			// How much did it move?
-			int dx=nekoBounds.x-oldx;
-			int dy=nekoBounds.y-oldy;
-			ox+=dx;
-			oy+=dy;
-			// don't need to move the jlabel, it will have moved with the window
-		}
+		invisibleWindow.setLocation(ox + windowOffset.x, oy + windowOffset.y);
 	}
 
 }

@@ -11,15 +11,14 @@ import java.io.File;
 import java.io.FileInputStream;
 import java.io.IOException;
 import java.io.InputStream;
-import java.nio.file.Path;
 import java.util.Properties;
 
 /** Simple file-overridable resources */
 public class Settings {
-	private String fn;
-	private File homefile;
-	private Properties builtin;
-	private Properties override;
+	private final String fn;
+	private final File homefile;
+	private final Properties builtin;
+	private final Properties override;
 
 	/** Load all of the properties in src/main/resources/filename
 	 * and the file ~/filename
