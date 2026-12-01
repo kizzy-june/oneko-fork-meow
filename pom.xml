@@ -22,13 +22,20 @@ Copyright (c) 2019 Gerald Reno, Jr. Public domain, released under the Unlicense 
     </license>
 </licenses>
 
-
 <properties>
     <jdkVersion>1.6</jdkVersion>
     <maven.compiler.source>1.6</maven.compiler.source>
     <maven.compiler.target>1.6</maven.compiler.target>
     <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
 </properties>
+
+<distributionManagement>
+    <repository>
+        <id>github</id>
+        <name>GitHub Packages</name>
+        <url>https://maven.pkg.github.com/kizzy-june/oneko-fork-meow</url>
+    </repository>
+</distributionManagement>
 
 <build>
     <defaultGoal>install</defaultGoal>
